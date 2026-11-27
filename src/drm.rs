@@ -87,10 +87,21 @@ impl AsFd for Card {
 impl Device for Card {}
 impl ControlDevice for Card {}
 
+#[link(name = "drm")]
+unsafe extern "C" {
+    fn drmIsMaster(fd: i32) -> i32;
+}
+
 impl Card {
     fn open(path: &str) -> Result<Self, io::Error> {
         let this = Self(OpenOptions::new().read(true).write(true).open(path)?);
         this.set_client_capability(ClientCapability::UniversalPlanes, true)?;
+
+        let fd = this.as_fd().as_raw_fd();
+        let is_master = unsafe { drmIsMaster(fd) };
+
+        info!("Opened DRM device {path}: fd={fd}, drmIsMaster={is_master}");
+
         Ok(this)
     }
 
