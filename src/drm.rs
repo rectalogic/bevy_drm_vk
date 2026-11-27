@@ -1,7 +1,7 @@
 use bevy::{prelude::*, window::WindowWrapper};
 use drm::{
     ClientCapability, Device,
-    control::{self, Device as ControlDevice, ModeTypeFlags, PlaneType, connector::State, plane},
+    control::{self, Device as ControlDevice, PlaneType, plane},
 };
 use raw_window_handle::{
     DisplayHandle, DrmDisplayHandle, DrmWindowHandle, HandleError, HasDisplayHandle,
@@ -106,56 +106,30 @@ impl Card {
     }
 
     fn initialize(&self) -> Result<Option<(plane::Handle, control::Mode)>, io::Error> {
-        let resources = self.resource_handles()?;
-
-        for &connector_handle in resources.connectors() {
-            let Ok(connector_info) = self.get_connector(connector_handle, true) else {
-                continue;
-            };
-            if connector_info.state() != State::Connected {
+        for plane_handle in self.plane_handles()? {
+            if !matches!(self.plane_type(plane_handle)?, Some(PlaneType::Primary)) {
                 continue;
             }
-            let modes = connector_info.modes();
-            let preferred_mode = modes
-                .iter()
-                .find(|&mode| mode.mode_type().contains(ModeTypeFlags::PREFERRED))
-                .or_else(|| modes.first());
 
-            let Some(crtc_handle) = connector_info
-                .encoders()
-                .iter()
-                .find_map(|&encoder_handle| {
-                    resources
-                        .filter_crtcs(self.get_encoder(encoder_handle).ok()?.possible_crtcs())
-                        .into_iter()
-                        .next()
-                })
-            else {
+            let plane_info = self.get_plane(plane_handle)?;
+
+            // Only select a primary plane currently attached to a CRTC.
+            let Some(crtc_handle) = plane_info.crtc() else {
                 continue;
             };
 
-            let current_mode = self.get_crtc(crtc_handle)?.mode();
-            if current_mode.as_ref() != preferred_mode {
-                warn!("Using current mode {current_mode:?} not preferred mode {preferred_mode:?}");
-                // XXX we should modeset https://github.com/Smithay/drm-rs/blob/develop/examples/atomic_modeset.rs
-            }
-            let Some(mode) = current_mode else {
+            let Some(mode) = self.get_crtc(crtc_handle)?.mode() else {
                 continue;
             };
 
-            for plane_handle in self.plane_handles()? {
-                if !matches!(self.plane_type(plane_handle)?, Some(PlaneType::Primary)) {
-                    continue;
-                }
-                let plane_info = self.get_plane(plane_handle)?;
-                if resources
-                    .filter_crtcs(plane_info.possible_crtcs())
-                    .contains(&crtc_handle)
-                {
-                    return Ok(Some((plane_handle, mode)));
-                }
-            }
+            info!(
+                "Selected DRM primary plane {:?}, CRTC {:?}, mode {:?}",
+                plane_handle, crtc_handle, mode
+            );
+
+            return Ok(Some((plane_handle, mode)));
         }
+
         Ok(None)
     }
 
