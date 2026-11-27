@@ -15,6 +15,7 @@ fn main() {
     let card_path = args.next();
     let mut app = App::new();
     app.add_plugins((
+        DrmPlugin { card_path },
         DefaultPlugins
             .set(WindowPlugin {
                 // Prevents WindowPlugin::build from inserting RawHandleWrapperHolder which creates a surface in bevy_render::renderer::initialize_renderer from RenderPlugin::build
@@ -32,7 +33,6 @@ fn main() {
             })
             .build()
             .disable::<WinitPlugin>(),
-        DrmPlugin { card_path },
     ))
     .add_systems(Startup, setup);
 
