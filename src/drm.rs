@@ -90,6 +90,7 @@ impl ControlDevice for Card {}
 #[link(name = "drm")]
 unsafe extern "C" {
     fn drmIsMaster(fd: i32) -> i32;
+    fn drmSetMaster(fd: i32) -> i32;
 }
 
 impl Card {
@@ -98,10 +99,20 @@ impl Card {
         this.set_client_capability(ClientCapability::UniversalPlanes, true)?;
 
         let fd = this.as_fd().as_raw_fd();
-        let is_master = unsafe { drmIsMaster(fd) };
+        let before = unsafe { drmIsMaster(fd) };
+        info!("DRM master before SET_MASTER: {before}");
 
-        info!("Opened DRM device {path}: fd={fd}, drmIsMaster={is_master}");
+        let result = unsafe { drmSetMaster(fd) };
 
+        if result != 0 {
+            let error = std::io::Error::last_os_error();
+            error!("drmSetMaster failed: {error}");
+        } else {
+            info!("drmSetMaster succeeded");
+        }
+
+        let after = unsafe { drmIsMaster(fd) };
+        info!("DRM master after SET_MASTER: {after}");
         Ok(this)
     }
 
