@@ -52,9 +52,9 @@ impl Drm {
 impl HasDisplayHandle for Drm {
     fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
         unsafe {
-            Ok(DisplayHandle::borrow_raw(RawDisplayHandle::Drm(
-                DrmDisplayHandle::new(self.card.as_fd().as_raw_fd()),
-            )))
+            Ok(DisplayHandle::borrow_raw(RawDisplayHandle::Drm(dbg!(
+                DrmDisplayHandle::new(self.card.as_fd().as_raw_fd())
+            ))))
         }
     }
 }
@@ -99,6 +99,7 @@ impl Card {
         this.set_client_capability(ClientCapability::UniversalPlanes, true)?;
 
         let fd = this.as_fd().as_raw_fd();
+        info!("card fd {fd}");
         let before = unsafe { drmIsMaster(fd) };
         info!("DRM master before SET_MASTER: {before}");
 
