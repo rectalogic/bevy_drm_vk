@@ -98,6 +98,7 @@ impl Card {
         let this = Self(OpenOptions::new().read(true).write(true).open(path)?);
         this.set_client_capability(ClientCapability::UniversalPlanes, true)?;
 
+        info!("pid is {}", std::process::id());
         let fd = this.as_fd().as_raw_fd();
         info!("card fd {fd}");
         let before = unsafe { drmIsMaster(fd) };
