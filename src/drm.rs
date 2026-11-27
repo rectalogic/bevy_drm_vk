@@ -26,15 +26,7 @@ pub struct Drm {
 }
 
 impl Drm {
-    pub fn new() -> Result<Self, BevyError> {
-        Self::with_card(Card::open_default()?)
-    }
-
-    pub fn with_card_path(card_path: &str) -> Result<Self, BevyError> {
-        Self::with_card(Card::open(card_path)?)
-    }
-
-    fn with_card(card: Card) -> Result<Self, BevyError> {
+    pub fn new(card: Card) -> Result<Self, BevyError> {
         let Some(drm_window) = card.drm_window()? else {
             return Err("Could not initialize DRM".into());
         };
@@ -69,8 +61,8 @@ impl HasWindowHandle for Drm {
     }
 }
 
-#[derive(Debug)]
-struct Card(File);
+#[derive(Resource, Debug)]
+pub struct Card(File);
 
 #[derive(Debug)]
 struct DrmWindow {
@@ -88,13 +80,13 @@ impl Device for Card {}
 impl ControlDevice for Card {}
 
 impl Card {
-    fn open(path: &str) -> Result<Self, io::Error> {
+    pub fn open(path: &str) -> Result<Self, io::Error> {
         let this = Self(OpenOptions::new().read(true).write(true).open(path)?);
         this.set_client_capability(ClientCapability::UniversalPlanes, true)?;
         Ok(this)
     }
 
-    fn open_default() -> Result<Self, io::Error> {
+    pub fn open_default() -> Result<Self, io::Error> {
         Self::open("/dev/dri/card0")
     }
 

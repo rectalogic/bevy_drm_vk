@@ -7,7 +7,7 @@ use bevy::{
     },
     winit::WinitPlugin,
 };
-use bevy_drm_vk::DrmPlugin;
+use bevy_drm_vk::{DrmCardPlugin, DrmPlugin};
 
 fn main() {
     let mut args = std::env::args();
@@ -15,6 +15,9 @@ fn main() {
     let card_path = args.next();
     let mut app = App::new();
     app.add_plugins((
+        // Prior to Mesa 26.1 with this fix, we need DrmCardPlugin to pre-initialize the card
+        // https://gitlab.freedesktop.org/mesa/mesa/-/commit/870e233ca55a8ffe1ef10abc1edaa2d5bda78ed3
+        DrmCardPlugin { card_path },
         DefaultPlugins
             .set(WindowPlugin {
                 // Prevents WindowPlugin::build from inserting RawHandleWrapperHolder which creates a surface in bevy_render::renderer::initialize_renderer from RenderPlugin::build
@@ -32,7 +35,7 @@ fn main() {
             })
             .build()
             .disable::<WinitPlugin>(),
-        DrmPlugin { card_path },
+        DrmPlugin,
     ))
     .add_systems(Startup, setup);
 
