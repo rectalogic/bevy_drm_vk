@@ -7,7 +7,7 @@ use bevy::{
     },
     winit::WinitPlugin,
 };
-use bevy_drm_vk::{Card, DrmPlugin};
+use bevy_drm_vk::DrmPlugin;
 
 fn main() {
     let mut args = std::env::args();
@@ -32,9 +32,7 @@ fn main() {
             })
             .build()
             .disable::<WinitPlugin>(),
-        // Prior to Mesa 26.1 with this fix, we need to pre-initialize the card
-        // https://gitlab.freedesktop.org/mesa/mesa/-/commit/870e233ca55a8ffe1ef10abc1edaa2d5bda78ed3
-        DrmPlugin::new(Card::open(card_path.as_deref()).expect("DRM path")),
+        DrmPlugin::new(card_path.as_deref()),
     ))
     .add_systems(Startup, setup);
 

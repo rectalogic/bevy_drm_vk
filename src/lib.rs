@@ -11,8 +11,10 @@ use bevy::{
     },
 };
 
-pub use crate::drm::Card;
-use crate::{drm::DrmWrapper, system::despawn_windows};
+use crate::{
+    drm::{Card, DrmWrapper},
+    system::despawn_windows,
+};
 
 mod drm;
 mod system;
@@ -22,9 +24,11 @@ pub struct DrmPlugin {
 }
 
 impl DrmPlugin {
-    pub fn new(card: Card) -> Self {
+    pub fn new(card_path: Option<&str>) -> Self {
+        // Prior to Mesa 26.1 with this fix, we need to pre-initialize the card
+        // https://gitlab.freedesktop.org/mesa/mesa/-/commit/870e233ca55a8ffe1ef10abc1edaa2d5bda78ed3
         Self {
-            card: Arc::new(card),
+            card: Arc::new(Card::open(card_path).expect("card path")),
         }
     }
 }
