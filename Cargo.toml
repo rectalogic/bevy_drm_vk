@@ -5,10 +5,10 @@ version = "0.2.0"
 edition = "2024"
 
 [dependencies]
-bevy = { version = "0.20", features = ["bevy_log", "bevy_window"] }
+bevy = { version = "0.20.1", default-features = false, features = ["bevy_log", "bevy_render", "bevy_window"] }
 wgpu = { version = "30", default-features = false, features = ["drm"] }
 drm = "0.15"
 raw-window-handle = "0.6.2"
 
 [dev-dependencies]
-bevy = { version = "0.20", default-features = true }
+bevy = { version = "0.20.1", default-features = true }

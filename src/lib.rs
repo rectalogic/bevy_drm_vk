@@ -6,11 +6,6 @@ use std::{
 use bevy::{
     app::ScheduleRunnerPlugin,
     prelude::*,
-    render::{
-        renderer::initialize_renderer,
-        settings::{Backends, InstanceFlags, RenderCreation, WgpuSettings},
-    },
-    tasks,
     window::{
         PrimaryWindow, RawHandleWrapper, RawHandleWrapperHolder, WindowResolution, WindowWrapper,
     },
@@ -56,20 +51,4 @@ impl Plugin for DrmPlugin {
             .insert_resource(drm_wrapper)
             .add_systems(Last, despawn_windows);
     }
-}
-
-pub fn render_creation() -> RenderCreation {
-    let settings = WgpuSettings {
-        backends: Some(Backends::VULKAN),
-        adapter_name: Some(
-            std::env::var("WGPU_ADAPTER_NAME")
-                .expect("WGPU_ADAPTER_NAME to be set")
-                .to_lowercase(),
-        ),
-        instance_flags: InstanceFlags::from_env_or_default(),
-        ..default()
-    };
-    let async_renderer =
-        async move { initialize_renderer(Backends::VULKAN, None, &settings).await };
-    RenderCreation::from(tasks::block_on(async_renderer))
 }

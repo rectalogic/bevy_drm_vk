@@ -1,5 +1,13 @@
-use bevy::{color::palettes, prelude::*, render::RenderPlugin, winit::WinitPlugin};
-use bevy_drm_vk::{DrmPlugin, render_creation};
+use bevy::{
+    color::palettes,
+    prelude::*,
+    render::{
+        RenderPlugin,
+        settings::{Backends, WgpuSettings},
+    },
+    winit::WinitPlugin,
+};
+use bevy_drm_vk::DrmPlugin;
 
 fn main() {
     let mut args = std::env::args();
@@ -15,14 +23,16 @@ fn main() {
                 ..default()
             })
             .set(RenderPlugin {
-                render_creation: render_creation(),
+                render_creation: WgpuSettings {
+                    backends: Some(Backends::VULKAN),
+                    ..default()
+                }
+                .into(),
                 ..default()
             })
             .build()
             .disable::<WinitPlugin>(),
-        DrmPlugin {
-            card_path,
-        },
+        DrmPlugin { card_path },
     ))
     .add_systems(Startup, setup);
 
