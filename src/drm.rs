@@ -114,11 +114,6 @@ impl Card {
                 continue;
             };
 
-            info!(
-                "Selected DRM primary plane {:?}, CRTC {:?}, mode {:?}",
-                plane_handle, crtc_handle, mode
-            );
-
             return Ok(Some((plane_handle, mode)));
         }
 
