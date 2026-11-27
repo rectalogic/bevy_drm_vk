@@ -109,7 +109,9 @@ impl Card {
         if result != 0 {
             let error = std::io::Error::last_os_error();
             error!("drmSetMaster failed: {error}");
-            std::thread::sleep(std::time::Duration::from_secs(500))
+            info!("Enter to proceed...");
+            let mut input = String::new();
+            std::io::stdin().read_line(&mut input).unwrap();
         } else {
             info!("drmSetMaster succeeded");
         }
