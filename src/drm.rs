@@ -109,7 +109,7 @@ impl Card {
         if result != 0 {
             let error = std::io::Error::last_os_error();
             error!("drmSetMaster failed: {error}");
-            std::thread::sleep(std::time::Duration::from_secs(100))
+            std::thread::sleep(std::time::Duration::from_secs(500))
         } else {
             info!("drmSetMaster succeeded");
         }
