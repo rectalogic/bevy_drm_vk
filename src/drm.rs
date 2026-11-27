@@ -14,6 +14,7 @@ use std::{
         fd::AsRawFd,
         unix::io::{AsFd, BorrowedFd},
     },
+    sync::Arc,
 };
 
 #[derive(Resource, Debug)]
@@ -21,12 +22,12 @@ pub struct DrmWrapper(pub Option<WindowWrapper<Drm>>);
 
 #[derive(Debug)]
 pub struct Drm {
-    card: Card,
+    card: Arc<Card>,
     window: DrmWindow,
 }
 
 impl Drm {
-    pub fn new(card: Card) -> Result<Self, BevyError> {
+    pub fn new(card: Arc<Card>) -> Result<Self, BevyError> {
         let Some(drm_window) = card.drm_window()? else {
             return Err("Could not initialize DRM".into());
         };
@@ -61,7 +62,7 @@ impl HasWindowHandle for Drm {
     }
 }
 
-#[derive(Resource, Debug)]
+#[derive(Debug)]
 pub struct Card(File);
 
 #[derive(Debug)]
@@ -80,14 +81,15 @@ impl Device for Card {}
 impl ControlDevice for Card {}
 
 impl Card {
-    pub fn open(path: &str) -> Result<Self, io::Error> {
-        let this = Self(OpenOptions::new().read(true).write(true).open(path)?);
+    pub fn open(path: Option<&str>) -> Result<Self, io::Error> {
+        let this = Self(
+            OpenOptions::new()
+                .read(true)
+                .write(true)
+                .open(path.unwrap_or("/dev/dri/card0"))?,
+        );
         this.set_client_capability(ClientCapability::UniversalPlanes, true)?;
         Ok(this)
-    }
-
-    pub fn open_default() -> Result<Self, io::Error> {
-        Self::open("/dev/dri/card0")
     }
 
     fn drm_window(&self) -> Result<Option<DrmWindow>, io::Error> {

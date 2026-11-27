@@ -11,42 +11,27 @@ use bevy::{
     },
 };
 
-use crate::{
-    drm::{Card, DrmWrapper},
-    system::despawn_windows,
-};
+pub use crate::drm::Card;
+use crate::{drm::DrmWrapper, system::despawn_windows};
 
 mod drm;
 mod system;
 
-#[derive(Default)]
-pub struct DrmCardPlugin {
-    pub card_path: Option<String>,
+pub struct DrmPlugin {
+    card: Arc<Card>,
 }
 
-impl Plugin for DrmCardPlugin {
-    fn build(&self, app: &mut App) {
-        let card = if let Some(ref card_path) = self.card_path {
-            drm::Card::open(card_path)
-        } else {
-            drm::Card::open_default()
+impl DrmPlugin {
+    pub fn new(card: Card) -> Self {
+        Self {
+            card: Arc::new(card),
         }
-        .expect("Card should be initialized");
-        app.insert_resource(card);
     }
 }
 
-#[derive(Default)]
-pub struct DrmPlugin;
-
 impl Plugin for DrmPlugin {
     fn build(&self, app: &mut App) {
-        let drm = drm::Drm::new(
-            app.world_mut()
-                .remove_resource::<Card>()
-                .expect("Card resource"),
-        )
-        .expect("DRM initialized");
+        let drm = drm::Drm::new(self.card.clone()).expect("DRM initialized");
         let (width, height) = drm.mode().size();
         let frame_duration = Duration::from_secs_f64(1.0 / drm.mode().vrefresh() as f64);
         let drm_wrapper = DrmWrapper(Some(WindowWrapper::new(drm)));
