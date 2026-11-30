@@ -4,8 +4,12 @@ use std::{
 };
 
 use bevy::{
-    app::ScheduleRunnerPlugin,
+    app::{PluginGroupBuilder, ScheduleRunnerPlugin},
     prelude::*,
+    render::{
+        RenderPlugin,
+        settings::{Backends, WgpuSettings},
+    },
     window::{
         PrimaryWindow, RawHandleWrapper, RawHandleWrapperHolder, WindowResolution, WindowWrapper,
     },
@@ -30,6 +34,23 @@ impl DrmPlugin {
         Self {
             card: Arc::new(Card::open(card_path).expect("card path")),
         }
+    }
+
+    pub fn configure(&self, plugins: DefaultPlugins) -> PluginGroupBuilder {
+        plugins
+            .set(WindowPlugin {
+                // Prevents WindowPlugin::build from inserting RawHandleWrapperHolder which creates a surface in bevy_render::renderer::initialize_renderer from RenderPlugin::build
+                primary_window: None,
+                ..default()
+            })
+            .set(RenderPlugin {
+                render_creation: WgpuSettings {
+                    backends: Some(Backends::VULKAN),
+                    ..default()
+                }
+                .into(),
+                ..default()
+            })
     }
 }
 
