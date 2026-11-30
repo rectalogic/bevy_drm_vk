@@ -36,7 +36,7 @@ impl DrmPlugin {
         }
     }
 
-    pub fn configure(&self, plugins: DefaultPlugins) -> PluginGroupBuilder {
+    pub fn configure(self, plugins: DefaultPlugins) -> PluginGroupBuilder {
         plugins
             .set(WindowPlugin {
                 // Prevents WindowPlugin::build from inserting RawHandleWrapperHolder which creates a surface in bevy_render::renderer::initialize_renderer from RenderPlugin::build
@@ -51,6 +51,7 @@ impl DrmPlugin {
                 .into(),
                 ..default()
             })
+            .add(self)
     }
 }
 
